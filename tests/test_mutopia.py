@@ -2,6 +2,7 @@ import io
 import zipfile
 
 from conftest import FakeHttp, fixture
+
 from piano.sources.mutopia import LIST_URL, Mutopia, parse_table
 
 

@@ -71,7 +71,7 @@ def _edition(lines: list[str], arr: tuple[str, str] | None, instrumentation: str
 
 
 def parse_wikitext(wikitext: str) -> tuple[str, list[Edition]]:
-    m = re.search(r"^\|Instrumentation=(.*)$", wikitext, re.M)
+    m = re.search(r"^\|Instrumentation=(.*)$", wikitext, re.MULTILINE)
     instrumentation = m.group(1).strip() if m else ""
     files = wikitext.split("*****FILES*****", 1)[-1].split("*****WORK INFO*****", 1)[0]
     editions: list[Edition] = []

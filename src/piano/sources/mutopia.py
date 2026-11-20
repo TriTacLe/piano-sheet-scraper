@@ -16,15 +16,15 @@ def _text(cell: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", cell)).strip()
 
 
+def _link(links: list[str], pattern: str) -> str:
+    return next((h for h in links if re.search(pattern, h)), "")
+
+
 def parse_table(page: str) -> list[Work]:
     works = []
-    for block in re.findall(r'class="table-bordered result-table">(.*?)</table>', page, re.S):
-        cells = [_text(c) for c in re.findall(r"<td>(.*?)</td>", block, re.S)]
+    for block in re.findall(r'class="table-bordered result-table">(.*?)</table>', page, re.DOTALL):
+        cells = [_text(c) for c in re.findall(r"<td>(.*?)</td>", block, re.DOTALL)]
         links = re.findall(r'href="([^"]+)"', block)
-
-        def link(pattern: str) -> str:
-            return next((h for h in links if re.search(pattern, h)), "")
-
         piece_id = re.search(r"piece-info\.cgi\?id=(\d+)", block).group(1)
         instrumentation = re.sub(r"^for\s+", "", cells[4])
         works.append(Work(
@@ -37,7 +37,7 @@ def parse_table(page: str) -> list[Work]:
             category=classify(instrumentation),
             edition=cells[8],
             url=INFO_URL.format(piece_id),
-            data={"pdf": link(r"-a4(\.pdf|-pdfs\.zip)$"), "midi": link(r"(\.mid|-mids\.zip)$")},
+            data={"pdf": _link(links, r"-a4(\.pdf|-pdfs\.zip)$"), "midi": _link(links, r"(\.mid|-mids\.zip)$")},
         ))
     return works
 
