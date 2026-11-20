@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+
+# agent config
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+DESIGN.md
+.claude/
+.opencode/
+.codex/
+.gemini/
+.agents/
+.mcp.json
+.playwright-mcp/
