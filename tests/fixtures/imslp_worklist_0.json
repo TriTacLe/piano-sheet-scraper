@@ -1,0 +1,71 @@
+{
+ "0": {
+  "id": "\"A\" (Ferrari, Carlotta)",
+  "type": "2",
+  "parent": "Category:Ferrari, Carlotta",
+  "intvals": {
+   "composer": "Ferrari, Carlotta",
+   "worktitle": "\"A\"",
+   "icatno": "ICF 1237",
+   "pageid": "1637322"
+  },
+  "permlink": "https://imslp.org/wiki/\"A\"_(Ferrari,_Carlotta)"
+ },
+ "1": {
+  "id": "\"Amicizia\" (Stankovych, Tatiana)",
+  "type": "2",
+  "parent": "Category:Stankovych, Tatiana",
+  "intvals": {
+   "composer": "Stankovych, Tatiana",
+   "worktitle": "\"Amicizia\"",
+   "icatno": "",
+   "pageid": "1312645"
+  },
+  "permlink": "https://imslp.org/wiki/\"Amicizia\"_(Stankovych,_Tatiana)"
+ },
+ "2": {
+  "id": "\"In Memoriam\" A. Lincoln (Ladd, Gertrude I.)",
+  "type": "2",
+  "parent": "Category:Ladd, Gertrude I.",
+  "intvals": {
+   "composer": "Ladd, Gertrude I.",
+   "worktitle": "\"In Memoriam\" A. Lincoln",
+   "icatno": "IGL 1",
+   "pageid": "1586514"
+  },
+  "permlink": "https://imslp.org/wiki/\"In_Memoriam\"_A._Lincoln_(Ladd,_Gertrude_I.)"
+ },
+ "3": {
+  "id": "\"Los ojos tiernos\" (Esnaola, Juan Pedro)",
+  "type": "2",
+  "parent": "Category:Esnaola, Juan Pedro",
+  "intvals": {
+   "composer": "Esnaola, Juan Pedro",
+   "worktitle": "\"Los ojos tiernos\"",
+   "icatno": "",
+   "pageid": "893446"
+  },
+  "permlink": "https://imslp.org/wiki/\"Los_ojos_tiernos\"_(Esnaola,_Juan_Pedro)"
+ },
+ "4": {
+  "id": "\"Mrs. Ramsay rose. Lily rose.\" (Eisenbrey, Keith)",
+  "type": "2",
+  "parent": "Category:Eisenbrey, Keith",
+  "intvals": {
+   "composer": "Eisenbrey, Keith",
+   "worktitle": "\"Mrs. Ramsay rose. Lily rose.\"",
+   "icatno": "IKE 24",
+   "pageid": "1029467"
+  },
+  "permlink": "https://imslp.org/wiki/\"Mrs._Ramsay_rose._Lily_rose.\"_(Eisenbrey,_Keith)"
+ },
+ "metadata": {
+  "start": 0,
+  "limit": 1000,
+  "sortby": "id",
+  "sortdirection": "ASC",
+  "moreresultsavailable": true,
+  "timestamp": 1795207061,
+  "apiversion": 10
+ }
+}
