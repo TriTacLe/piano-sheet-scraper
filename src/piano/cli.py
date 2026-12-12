@@ -40,7 +40,7 @@ def sync():
         counts = index.build(DB, [(name, src.sync(http)) for name, src in all_sources(DOWNLOADS).items()])
     except (OSError, ValueError) as e:
         typer.echo(f"Sync failed, keeping the old index: {e}", err=True)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from e
     for name, count in counts.items():
         typer.echo(f"{name}: {count} works")
 
@@ -70,7 +70,11 @@ def get(
 
     src = all_sources(DOWNLOADS)[work.source]
     http = _http()
-    editions = src.resolve(work, http)
+    try:
+        editions = src.resolve(work, http)
+    except (OSError, ValueError) as e:
+        typer.echo(f"Could not look up editions: {e}", err=True)
+        raise typer.Exit(1) from e
     index.add_resolved(DB, work, editions)
     if work.arrangement or want is None:
         editions = [e for e in editions if e.arrangement == work.arrangement]
@@ -97,7 +101,10 @@ def get(
         paths = src.download(work, edition, http, dest, midi=midi)
     except DownloadTimeout as e:
         typer.echo(f"No download arrived in time. Get it here: {e}", err=True)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from e
+    except (OSError, ValueError) as e:
+        typer.echo(f"Download failed: {e}", err=True)
+        raise typer.Exit(1) from e
     for p in paths:
         typer.echo(f"Saved {p}")
     if print_:
@@ -114,7 +121,7 @@ def _print(file: Path, twoup: bool, duplex: bool, copies: int, four_hands: bool)
         typer.echo(printer.send(out, copies=copies, duplex=duplex, twoup=twoup))
     except printer.PrintError as e:
         typer.echo(str(e), err=True)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from e
 
 
 @app.command("print")

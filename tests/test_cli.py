@@ -55,3 +55,19 @@ def test_sync_failure_keeps_index(env, monkeypatch):
     assert result.exit_code == 1
     assert "keeping the old index" in result.output
     assert index.search(cli.DB, "nocturne", None)
+
+
+def test_get_download_failure_is_clean(env, monkeypatch):
+    works = parse_table(fixture("mutopia_table_chopin.html").decode())
+    index.build(cli.DB, [("mutopia", iter(works))])
+
+    class Offline:
+        def get(self, url, max_age=None):
+            raise OSError("offline")
+
+    monkeypatch.setattr(cli, "_http", lambda: Offline())
+    monkeypatch.setattr(cli, "all_sources", lambda d: {"mutopia": Mutopia()})
+    result = runner.invoke(cli.app, ["get", "chopin nocturne op 9 no 2"], input="1\n")
+    assert result.exit_code == 1
+    assert "failed: offline" in result.output
+    assert not isinstance(result.exception, OSError)
