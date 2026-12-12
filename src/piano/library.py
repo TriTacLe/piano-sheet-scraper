@@ -14,7 +14,9 @@ def _safe(s: str, limit: int = 80) -> str:
     return re.sub(r'[/\\:*?"<>|\x00-\x1f]', "_", s).strip(" .")[:limit] or "Untitled"
 
 
-def target(root: Path, composer: str, title: str, part: str, source: str, suffix: str = ".pdf") -> Path:
+def target(
+    root: Path, composer: str, title: str, part: str, source: str, suffix: str = ".pdf"
+) -> Path:
     folder = root / _safe(surname(composer)) / _safe(title)
     folder.mkdir(parents=True, exist_ok=True)
     base = f"{_safe(title)} [{_safe(part)}] [{_safe(source, 60)}]"

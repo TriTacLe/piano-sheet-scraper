@@ -7,7 +7,9 @@ from pathlib import Path
 from ..classify import classify
 from .base import Dest, Edition, FileRef, Work
 
-LIST_URL = "https://www.mutopiaproject.org/cgibin/make-table.cgi?startat={}&searchingfor="
+LIST_URL = (
+    "https://www.mutopiaproject.org/cgibin/make-table.cgi?startat={}&searchingfor="
+)
 INFO_URL = "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id={}"
 DAY = 86400
 
@@ -22,23 +24,30 @@ def _link(links: list[str], pattern: str) -> str:
 
 def parse_table(page: str) -> list[Work]:
     works = []
-    for block in re.findall(r'class="table-bordered result-table">(.*?)</table>', page, re.DOTALL):
+    for block in re.findall(
+        r'class="table-bordered result-table">(.*?)</table>', page, re.DOTALL
+    ):
         cells = [_text(c) for c in re.findall(r"<td>(.*?)</td>", block, re.DOTALL)]
         links = re.findall(r'href="([^"]+)"', block)
         piece_id = re.search(r"piece-info\.cgi\?id=(\d+)", block).group(1)
         instrumentation = re.sub(r"^for\s+", "", cells[4])
-        works.append(Work(
-            source="mutopia",
-            source_id=piece_id,
-            composer=re.sub(r"^by\s+|\s*\([^)]*\)$", "", cells[1]),
-            title=cells[0],
-            opus=cells[2],
-            instrumentation=instrumentation,
-            category=classify(instrumentation),
-            edition=cells[8],
-            url=INFO_URL.format(piece_id),
-            data={"pdf": _link(links, r"-a4(\.pdf|-pdfs\.zip)$"), "midi": _link(links, r"(\.mid|-mids\.zip)$")},
-        ))
+        works.append(
+            Work(
+                source="mutopia",
+                source_id=piece_id,
+                composer=re.sub(r"^by\s+|\s*\([^)]*\)$", "", cells[1]),
+                title=cells[0],
+                opus=cells[2],
+                instrumentation=instrumentation,
+                category=classify(instrumentation),
+                edition=cells[8],
+                url=INFO_URL.format(piece_id),
+                data={
+                    "pdf": _link(links, r"-a4(\.pdf|-pdfs\.zip)$"),
+                    "midi": _link(links, r"(\.mid|-mids\.zip)$"),
+                },
+            )
+        )
     return works
 
 
@@ -59,7 +68,9 @@ class Mutopia:
     def sync(self, http):
         start = 0
         while True:
-            page = http.get(LIST_URL.format(start), max_age=DAY).decode("utf-8", "replace")
+            page = http.get(LIST_URL.format(start), max_age=DAY).decode(
+                "utf-8", "replace"
+            )
             yield from parse_table(page)
             if "Next 10" not in page:
                 return
@@ -67,8 +78,14 @@ class Mutopia:
 
     def resolve(self, work: Work, http) -> list[Edition]:
         url = work.data["pdf"]
-        ref = FileRef(url=url, name=url.rsplit("/", 1)[-1], description="Score", part="score")
-        return [Edition(label=work.edition, arrangement="", category=work.category, files=[ref])]
+        ref = FileRef(
+            url=url, name=url.rsplit("/", 1)[-1], description="Score", part="score"
+        )
+        return [
+            Edition(
+                label=work.edition, arrangement="", category=work.category, files=[ref]
+            )
+        ]
 
     def download(self, work, edition, http, dest, midi=False):
         urls = [f.url for f in edition.files]

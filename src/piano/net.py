@@ -3,7 +3,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "piano-sheet-scraper/0.1 (+https://github.com/TriTacLe/piano-sheet-scraper)"
+USER_AGENT = (
+    "piano-sheet-scraper/0.1 (+https://github.com/TriTacLe/piano-sheet-scraper)"
+)
 
 
 def _urlopen(url: str) -> bytes:
@@ -13,8 +15,14 @@ def _urlopen(url: str) -> bytes:
 
 
 class Http:
-    def __init__(self, cache_dir: Path, min_interval: float = 1.0, fetch=_urlopen,
-                 clock=time.monotonic, sleep=time.sleep):
+    def __init__(
+        self,
+        cache_dir: Path,
+        min_interval: float = 1.0,
+        fetch=_urlopen,
+        clock=time.monotonic,
+        sleep=time.sleep,
+    ):
         self.cache_dir = cache_dir
         self.min_interval = min_interval
         self.fetch = fetch
@@ -24,7 +32,11 @@ class Http:
 
     def get(self, url: str, max_age: float | None = None) -> bytes:
         path = self.cache_dir / hashlib.sha256(url.encode()).hexdigest()
-        if max_age is not None and path.exists() and time.time() - path.stat().st_mtime < max_age:
+        if (
+            max_age is not None
+            and path.exists()
+            and time.time() - path.stat().st_mtime < max_age
+        ):
             return path.read_bytes()
         if self._last is not None:
             wait = self.min_interval - (self.clock() - self._last)

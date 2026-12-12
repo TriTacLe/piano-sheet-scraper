@@ -16,8 +16,12 @@ def ink_bbox(page, scale: float = 0.5, threshold: int = 200, pad: float = 4.0):
     if box is None:
         return None
     left, top, right, bottom = box
-    return (max(0.0, left / scale - pad), max(0.0, h - bottom / scale - pad),
-            min(w, right / scale + pad), min(h, h - top / scale + pad))
+    return (
+        max(0.0, left / scale - pad),
+        max(0.0, h - bottom / scale - pad),
+        min(w, right / scale + pad),
+        min(h, h - top / scale + pad),
+    )
 
 
 def pairs(n: int, fourhands: bool = False) -> list[tuple[int | None, int | None]]:
@@ -50,12 +54,20 @@ def prepare(src: Path, dst: Path, twoup: bool = False, fourhands: bool = False) 
         for left, right in pairs(len(pdf.pages), fourhands):
             sheet = Page(out.add_blank_page(page_size=(w, h)))
             if left is not None:
-                sheet.add_overlay(pdf.pages[left], Rectangle(MARGIN, MARGIN, w / 2 - MARGIN / 2, h - MARGIN))
+                sheet.add_overlay(
+                    pdf.pages[left],
+                    Rectangle(MARGIN, MARGIN, w / 2 - MARGIN / 2, h - MARGIN),
+                )
             if right is not None:
-                sheet.add_overlay(pdf.pages[right], Rectangle(w / 2 + MARGIN / 2, MARGIN, w - MARGIN, h - MARGIN))
+                sheet.add_overlay(
+                    pdf.pages[right],
+                    Rectangle(w / 2 + MARGIN / 2, MARGIN, w - MARGIN, h - MARGIN),
+                )
     else:
         for page in pdf.pages:
             sheet = Page(out.add_blank_page(page_size=A4))
-            sheet.add_overlay(page, Rectangle(MARGIN, MARGIN, A4[0] - MARGIN, A4[1] - MARGIN))
+            sheet.add_overlay(
+                page, Rectangle(MARGIN, MARGIN, A4[0] - MARGIN, A4[1] - MARGIN)
+            )
     out.save(dst)
     return dst

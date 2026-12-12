@@ -26,14 +26,34 @@ def test_missing_cups_names_prepared_file():
 
 def test_lp_failure_shows_lpstat():
     # Fake lp/lpstat output, not real CUPS wording.
-    run, _ = run_with({"lp": done(1, err="lp: No default destination."),
-                       "lpstat": done(0, out="no system default destination\n")})
-    with pytest.raises(PrintError, match="(?s)No default destination.*no system default"):
+    run, _ = run_with(
+        {
+            "lp": done(1, err="lp: No default destination."),
+            "lpstat": done(0, out="no system default destination\n"),
+        }
+    )
+    with pytest.raises(
+        PrintError, match="(?s)No default destination.*no system default"
+    ):
         send("/tmp/x.pdf", run=run, which=lambda n: "/usr/bin/lp")
 
 
 def test_duplex_two_up_uses_short_edge():
     run, calls = run_with({"lp": done(0, out="request id is P-1")})
-    result = send("/tmp/x.pdf", copies=2, duplex=True, twoup=True, run=run, which=lambda n: "/usr/bin/lp")
+    result = send(
+        "/tmp/x.pdf",
+        copies=2,
+        duplex=True,
+        twoup=True,
+        run=run,
+        which=lambda n: "/usr/bin/lp",
+    )
     assert result == "request id is P-1"
-    assert calls[0] == ["lp", "-n", "2", "-o", "sides=two-sided-short-edge", "/tmp/x.pdf"]
+    assert calls[0] == [
+        "lp",
+        "-n",
+        "2",
+        "-o",
+        "sides=two-sided-short-edge",
+        "/tmp/x.pdf",
+    ]

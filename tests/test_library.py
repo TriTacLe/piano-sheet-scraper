@@ -9,9 +9,17 @@ def test_surname():
 
 def test_target_layout_and_uniqueness(tmp_path):
     p = target(tmp_path, "F. F. Chopin", "Nocturne Op. 9/2", "score", "mutopia")
-    assert p == tmp_path / "Chopin" / "Nocturne Op. 9_2" / "Nocturne Op. 9_2 [score] [mutopia].pdf"
+    assert (
+        p
+        == tmp_path
+        / "Chopin"
+        / "Nocturne Op. 9_2"
+        / "Nocturne Op. 9_2 [score] [mutopia].pdf"
+    )
     p.write_bytes(b"x")
-    assert target(tmp_path, "F. F. Chopin", "Nocturne Op. 9/2", "score", "mutopia").name.endswith("(2).pdf")
+    assert target(
+        tmp_path, "F. F. Chopin", "Nocturne Op. 9/2", "score", "mutopia"
+    ).name.endswith("(2).pdf")
 
 
 def test_add_copies(tmp_path):

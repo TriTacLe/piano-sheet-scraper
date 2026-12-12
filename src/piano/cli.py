@@ -9,7 +9,9 @@ from .net import Http
 from .sources import all_sources
 from .sources.base import DownloadTimeout, Work
 
-app = typer.Typer(no_args_is_help=True, help="Find, download and print free sheet music.")
+app = typer.Typer(
+    no_args_is_help=True, help="Find, download and print free sheet music."
+)
 DB = Path.home() / ".local/share/piano/index.db"
 CACHE = Path.home() / ".cache/piano"
 LIBRARY = Path.home() / "Music/sheets"
@@ -37,7 +39,9 @@ def sync():
     """Refresh the local index from all sources."""
     http = _http()
     try:
-        counts = index.build(DB, [(name, src.sync(http)) for name, src in all_sources(DOWNLOADS).items()])
+        counts = index.build(
+            DB, [(name, src.sync(http)) for name, src in all_sources(DOWNLOADS).items()]
+        )
     except (OSError, ValueError) as e:
         typer.echo(f"Sync failed, keeping the old index: {e}", err=True)
         raise typer.Exit(1) from e
@@ -48,24 +52,44 @@ def sync():
 @app.command()
 def get(
     query: str,
-    four_hands: Annotated[bool, typer.Option("--4hands", help="Piano 4 hands only.")] = False,
-    two_pianos: Annotated[bool, typer.Option("--2pianos", help="Two pianos only.")] = False,
-    with_: Annotated[str | None, typer.Option("--with", help="Piano with this instrument.")] = None,
-    midi: Annotated[bool, typer.Option("--midi", help="Also fetch MIDI (Mutopia).")] = False,
-    print_: Annotated[bool, typer.Option("--print", help="Print after download.")] = False,
+    four_hands: Annotated[
+        bool, typer.Option("--4hands", help="Piano 4 hands only.")
+    ] = False,
+    two_pianos: Annotated[
+        bool, typer.Option("--2pianos", help="Two pianos only.")
+    ] = False,
+    with_: Annotated[
+        str | None, typer.Option("--with", help="Piano with this instrument.")
+    ] = None,
+    midi: Annotated[
+        bool, typer.Option("--midi", help="Also fetch MIDI (Mutopia).")
+    ] = False,
+    print_: Annotated[
+        bool, typer.Option("--print", help="Print after download.")
+    ] = False,
 ):
     """Search the index and download a piece."""
     if not DB.exists():
         typer.echo("No index yet. Run: piano sync", err=True)
         raise typer.Exit(1)
-    want = "4hands" if four_hands else "2pianos" if two_pianos else f"with:{with_.lower()}" if with_ else None
+    want = (
+        "4hands"
+        if four_hands
+        else "2pianos"
+        if two_pianos
+        else f"with:{with_.lower()}"
+        if with_
+        else None
+    )
     works = index.search(DB, query, want)
     if not works:
         typer.echo("No matches.", err=True)
         raise typer.Exit(1)
     for i, w in enumerate(works, 1):
         kind = w.instrumentation or w.category or "instrumentation unknown"
-        typer.echo(f"{i:>2}. [{w.source}] {w.composer}: {_title(w)}  {w.edition}  ({kind})")
+        typer.echo(
+            f"{i:>2}. [{w.source}] {w.composer}: {_title(w)}  {w.edition}  ({kind})"
+        )
     work = works[_choose(len(works))]
 
     src = all_sources(DOWNLOADS)[work.source]
@@ -86,12 +110,16 @@ def get(
     if len(editions) > 1:
         for i, e in enumerate(editions, 1):
             files = ", ".join(f.description or f.name for f in e.files)
-            typer.echo(f"{i:>2}. {e.label or 'no editor listed'} [{e.arrangement or 'original'}]: {files}")
+            typer.echo(
+                f"{i:>2}. {e.label or 'no editor listed'} [{e.arrangement or 'original'}]: {files}"
+            )
         edition = editions[_choose(len(editions))]
     else:
         edition = editions[0]
 
-    title = f"{work.title} ({edition.arrangement})" if edition.arrangement else work.title
+    title = (
+        f"{work.title} ({edition.arrangement})" if edition.arrangement else work.title
+    )
     source_label = f"{work.source}, {edition.label}" if edition.label else work.source
 
     def dest(part: str, suffix: str) -> Path:
@@ -110,10 +138,18 @@ def get(
     if print_:
         for p in paths:
             if p.suffix == ".pdf":
-                _print(p, twoup=False, duplex=False, copies=1, four_hands=edition.category == "4hands")
+                _print(
+                    p,
+                    twoup=False,
+                    duplex=False,
+                    copies=1,
+                    four_hands=edition.category == "4hands",
+                )
 
 
-def _print(file: Path, twoup: bool, duplex: bool, copies: int, four_hands: bool) -> None:
+def _print(
+    file: Path, twoup: bool, duplex: bool, copies: int, four_hands: bool
+) -> None:
     out = CACHE / "print" / file.name
     out.parent.mkdir(parents=True, exist_ok=True)
     pdf.prepare(file, out, twoup=twoup, fourhands=four_hands)
@@ -127,10 +163,15 @@ def _print(file: Path, twoup: bool, duplex: bool, copies: int, four_hands: bool)
 @app.command("print")
 def print_cmd(
     file: Path,
-    twoup: Annotated[bool, typer.Option("--2up", help="Two pages per landscape sheet.")] = False,
+    twoup: Annotated[
+        bool, typer.Option("--2up", help="Two pages per landscape sheet.")
+    ] = False,
     duplex: Annotated[bool, typer.Option("--duplex", help="Print both sides.")] = False,
     copies: Annotated[int, typer.Option("--copies", min=1)] = 1,
-    four_hands: Annotated[bool, typer.Option("--4hands", help="Keep secondo/primo spreads together in 2-up.")] = False,
+    four_hands: Annotated[
+        bool,
+        typer.Option("--4hands", help="Keep secondo/primo spreads together in 2-up."),
+    ] = False,
 ):
     """Crop margins, scale to A4 and send to the printer."""
     if not file.is_file():

@@ -31,4 +31,6 @@ def test_returns_new_finished_pdf(tmp_path):
 
 def test_timeout_returns_none(tmp_path):
     clock, sleep = clock_and_sleep(lambda n: None)
-    assert wait_for_download(tmp_path, set(), timeout=5, clock=clock, sleep=sleep) is None
+    assert (
+        wait_for_download(tmp_path, set(), timeout=5, clock=clock, sleep=sleep) is None
+    )

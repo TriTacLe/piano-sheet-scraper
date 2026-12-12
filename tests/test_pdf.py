@@ -15,7 +15,9 @@ def make_pdf(path, pages=3):
 def test_ink_bbox(tmp_path):
     make_pdf(tmp_path / "a.pdf", 1)
     x0, y0, x1, y1 = ink_bbox(pdfium.PdfDocument(str(tmp_path / "a.pdf"))[0])
-    assert 90 <= x0 <= 100 and 190 <= y0 <= 200 and 300 <= x1 <= 310 and 600 <= y1 <= 610
+    assert (
+        90 <= x0 <= 100 and 190 <= y0 <= 200 and 300 <= x1 <= 310 and 600 <= y1 <= 610
+    )
 
 
 def test_prepare_scales_to_a4_and_fills_height(tmp_path):
@@ -31,7 +33,9 @@ def test_prepare_scales_to_a4_and_fills_height(tmp_path):
 
 def test_two_up_halves_page_count(tmp_path):
     make_pdf(tmp_path / "a.pdf", 3)
-    doc = pdfium.PdfDocument(str(prepare(tmp_path / "a.pdf", tmp_path / "o.pdf", twoup=True)))
+    doc = pdfium.PdfDocument(
+        str(prepare(tmp_path / "a.pdf", tmp_path / "o.pdf", twoup=True))
+    )
     assert len(doc) == 2
     w, h = doc[0].get_size()
     assert w > h

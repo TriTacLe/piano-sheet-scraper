@@ -13,7 +13,9 @@ def make(tmp_path, fetched):
         slept.append(s)
         t["now"] += s
 
-    http = Http(tmp_path, min_interval=1.0, fetch=fetch, clock=lambda: t["now"], sleep=sleep)
+    http = Http(
+        tmp_path, min_interval=1.0, fetch=fetch, clock=lambda: t["now"], sleep=sleep
+    )
     return http, slept
 
 

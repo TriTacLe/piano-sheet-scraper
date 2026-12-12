@@ -20,10 +20,14 @@ def test_parse_worklist():
 
 
 def test_sync_stops_when_no_more():
-    http = FakeHttp({
-        WORKLIST.format(0): fixture("imslp_worklist_0.json"),
-        WORKLIST.format(5): json.dumps({"metadata": {"moreresultsavailable": False}}).encode(),
-    })
+    http = FakeHttp(
+        {
+            WORKLIST.format(0): fixture("imslp_worklist_0.json"),
+            WORKLIST.format(5): json.dumps(
+                {"metadata": {"moreresultsavailable": False}}
+            ).encode(),
+        }
+    )
     assert len(list(Imslp(downloads=None).sync(http))) == 5
 
 
@@ -48,7 +52,9 @@ def test_chopin_op9_original_is_solo():
 
 
 def test_clean_templates():
-    assert clean("{{LinkEd|Joseph|Joachim}} (1831-1907)") == "Joseph Joachim (1831-1907)"
+    assert (
+        clean("{{LinkEd|Joseph|Joachim}} (1831-1907)") == "Joseph Joachim (1831-1907)"
+    )
     assert clean("{{P|Mollo||Vienna|n.d.[1802]|1802||M. 1125}}") == "Mollo"
     assert clean("Clarinet Part (B{{flat}})") == "Clarinet Part (B)"
 
@@ -66,8 +72,12 @@ def test_download_opens_file_page_and_moves(tmp_path):
         return f
 
     src = Imslp(downloads, opener=opened.append, wait=wait)
-    work = Work(source="imslp", source_id="x", composer="Beethoven, Ludwig van", title="t")
-    paths = src.download(work, edition, None, lambda part, suffix: tmp_path / f"{part}{suffix}")
+    work = Work(
+        source="imslp", source_id="x", composer="Beethoven, Ludwig van", title="t"
+    )
+    paths = src.download(
+        work, edition, None, lambda part, suffix: tmp_path / f"{part}{suffix}"
+    )
     assert opened[0] == "https://imslp.org/wiki/File:PMLP10431-Op.24_Parts.pdf"
     assert [p.name for p in paths] == ["complete parts.pdf", "piano.pdf", "violin.pdf"]
     assert not list(downloads.iterdir())

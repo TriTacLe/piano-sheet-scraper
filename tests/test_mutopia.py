@@ -26,10 +26,12 @@ def test_parse_multipart_zip_links():
 
 
 def test_sync_pages_until_no_next():
-    http = FakeHttp({
-        LIST_URL.format(0): fixture("mutopia_table_chopin.html"),
-        LIST_URL.format(10): fixture("mutopia_table_empty.html"),
-    })
+    http = FakeHttp(
+        {
+            LIST_URL.format(0): fixture("mutopia_table_chopin.html"),
+            LIST_URL.format(10): fixture("mutopia_table_empty.html"),
+        }
+    )
     assert len(list(Mutopia().sync(http))) == 10
     assert len(http.calls) == 2
 
@@ -39,7 +41,13 @@ def test_download_pdf_and_midi(tmp_path):
     http = FakeHttp({work.data["pdf"]: b"%PDF-1", work.data["midi"]: b"MThd"})
     src = Mutopia()
     [edition] = src.resolve(work, http)
-    paths = src.download(work, edition, http, lambda part, suffix: tmp_path / f"{part}{suffix}", midi=True)
+    paths = src.download(
+        work,
+        edition,
+        http,
+        lambda part, suffix: tmp_path / f"{part}{suffix}",
+        midi=True,
+    )
     assert [p.name for p in paths] == ["score.pdf", "midi.mid"]
     assert paths[0].read_bytes() == b"%PDF-1"
 
@@ -54,6 +62,8 @@ def test_download_zip_extracts_pdfs_without_paths(tmp_path):
     http = FakeHttp({work.data["pdf"]: buf.getvalue()})
     src = Mutopia()
     [edition] = src.resolve(work, http)
-    paths = src.download(work, edition, http, lambda part, suffix: tmp_path / f"{part}{suffix}")
+    paths = src.download(
+        work, edition, http, lambda part, suffix: tmp_path / f"{part}{suffix}"
+    )
     assert sorted(p.name for p in paths) == ["k387-cello.pdf", "k387-violin1.pdf"]
     assert all(p.parent == tmp_path for p in paths)

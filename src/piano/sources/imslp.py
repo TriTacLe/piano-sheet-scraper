@@ -8,8 +8,10 @@ from .. import browser
 from ..classify import classify
 from .base import DownloadTimeout, Edition, FileRef, Work
 
-WORKLIST = ("https://imslp.org/imslpscripts/API.ISCR.php?account=worklist/disclaimer=accepted"
-            "/sort=id/type=2/start={}/retformat=json")
+WORKLIST = (
+    "https://imslp.org/imslpscripts/API.ISCR.php?account=worklist/disclaimer=accepted"
+    "/sort=id/type=2/start={}/retformat=json"
+)
 PARSE = "https://imslp.org/api.php?action=parse&prop=wikitext&redirects=1&format=json&page={}"
 FILE_PAGE = "https://imslp.org/wiki/File:{}"
 DAY = 86400
@@ -20,9 +22,15 @@ FIELD = re.compile(r"^\|([^=]+)=(.*)$")
 
 def parse_worklist(data: dict) -> tuple[list[Work], bool]:
     works = [
-        Work(source="imslp", source_id=e["id"], composer=e["intvals"].get("composer", ""),
-             title=e["intvals"].get("worktitle", ""), url=e.get("permlink", ""))
-        for key, e in data.items() if key != "metadata"
+        Work(
+            source="imslp",
+            source_id=e["id"],
+            composer=e["intvals"].get("composer", ""),
+            title=e["intvals"].get("worktitle", ""),
+            url=e.get("permlink", ""),
+        )
+        for key, e in data.items()
+        if key != "metadata"
     ]
     return works, bool(data.get("metadata", {}).get("moreresultsavailable"))
 
@@ -50,7 +58,9 @@ def part_name(description: str) -> str:
     return re.sub(r"[^\w .,()-]+", "", d)[:40] or "score"
 
 
-def _edition(lines: list[str], arr: tuple[str, str] | None, instrumentation: str) -> Edition | None:
+def _edition(
+    lines: list[str], arr: tuple[str, str] | None, instrumentation: str
+) -> Edition | None:
     fields = {}
     for line in lines:
         m = FIELD.match(line)
@@ -62,12 +72,23 @@ def _edition(lines: list[str], arr: tuple[str, str] | None, instrumentation: str
         if n and name.lower().endswith(".pdf"):
             desc = clean(fields.get(f"File Description {n.group(1)}", ""))
             url = FILE_PAGE.format(urllib.parse.quote(name.replace(" ", "_")))
-            refs.append(FileRef(url=url, name=name, description=desc, part=part_name(desc)))
+            refs.append(
+                FileRef(url=url, name=name, description=desc, part=part_name(desc))
+            )
     if not refs:
         return None
     instr, arranger = arr if arr else (instrumentation, "")
-    label = arranger or clean(fields.get("Editor", "")) or clean(fields.get("Publisher Information", ""))
-    return Edition(label=label, arrangement=arr[0] if arr else "", category=classify(instr), files=refs)
+    label = (
+        arranger
+        or clean(fields.get("Editor", ""))
+        or clean(fields.get("Publisher Information", ""))
+    )
+    return Edition(
+        label=label,
+        arrangement=arr[0] if arr else "",
+        category=classify(instr),
+        files=refs,
+    )
 
 
 def parse_wikitext(wikitext: str) -> tuple[str, list[Edition]]:
@@ -111,8 +132,13 @@ def parse_wikitext(wikitext: str) -> tuple[str, list[Edition]]:
 class Imslp:
     name = "imslp"
 
-    def __init__(self, downloads: Path, timeout: float = 120.0,
-                 opener=browser.open_url, wait=browser.wait_for_download):
+    def __init__(
+        self,
+        downloads: Path,
+        timeout: float = 120.0,
+        opener=browser.open_url,
+        wait=browser.wait_for_download,
+    ):
         self.downloads = downloads
         self.timeout = timeout
         self.opener = opener
@@ -121,14 +147,18 @@ class Imslp:
     def sync(self, http):
         start = 0
         while True:
-            works, more = parse_worklist(json.loads(http.get(WORKLIST.format(start), max_age=DAY)))
+            works, more = parse_worklist(
+                json.loads(http.get(WORKLIST.format(start), max_age=DAY))
+            )
             yield from works
             if not more or not works:
                 return
             start += len(works)
 
     def resolve(self, work: Work, http) -> list[Edition]:
-        data = json.loads(http.get(PARSE.format(urllib.parse.quote(work.source_id)), max_age=30 * DAY))
+        data = json.loads(
+            http.get(PARSE.format(urllib.parse.quote(work.source_id)), max_age=30 * DAY)
+        )
         if "parse" not in data:
             return []
         return parse_wikitext(data["parse"]["wikitext"]["*"])[1]
@@ -137,7 +167,9 @@ class Imslp:
         out = []
         for ref in edition.files:
             before = browser.snapshot(self.downloads)
-            print(f"Opening {ref.url}\nClick the download button for: {ref.description}")
+            print(
+                f"Opening {ref.url}\nClick the download button for: {ref.description}"
+            )
             self.opener(ref.url)
             got = self.wait(self.downloads, before, self.timeout)
             if got is None:

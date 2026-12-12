@@ -31,19 +31,29 @@ def test_get_downloads_mutopia_pdf(env, monkeypatch):
     result = runner.invoke(cli.app, ["get", "chopin nocturne op 9 no 2"], input="1\n")
     assert result.exit_code == 0, result.output
     saved = list((env / "lib").rglob("*.pdf"))
-    assert [p.name for p in saved] == ["Nocturne [score] [mutopia, G. Schirmer, New York, 1881].pdf"]
+    assert [p.name for p in saved] == [
+        "Nocturne [score] [mutopia, G. Schirmer, New York, 1881].pdf"
+    ]
 
 
 def test_add(env):
     src = env / "x.pdf"
     src.write_bytes(b"%PDF")
-    result = runner.invoke(cli.app, ["add", str(src), "--composer", "Satie, Erik", "--title", "Gnossienne 1"])
+    result = runner.invoke(
+        cli.app,
+        ["add", str(src), "--composer", "Satie, Erik", "--title", "Gnossienne 1"],
+    )
     assert result.exit_code == 0, result.output
-    assert (env / "lib" / "Satie" / "Gnossienne 1" / "Gnossienne 1 [score] [import].pdf").exists()
+    assert (
+        env / "lib" / "Satie" / "Gnossienne 1" / "Gnossienne 1 [score] [import].pdf"
+    ).exists()
 
 
 def test_sync_failure_keeps_index(env, monkeypatch):
-    index.build(cli.DB, [("mutopia", iter(parse_table(fixture("mutopia_table_chopin.html").decode())))])
+    index.build(
+        cli.DB,
+        [("mutopia", iter(parse_table(fixture("mutopia_table_chopin.html").decode())))],
+    )
 
     class Down:
         def sync(self, http):
