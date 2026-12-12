@@ -24,7 +24,7 @@ piano sync                                   # build the local index (about 10 m
 piano get "chopin nocturne op 9 no 2"        # pick a number, the PDF lands in the library
 piano get "beethoven spring sonata" --with violin
 piano get "brahms hungarian dance" --4hands --print
-piano print "~/Music/sheets/Chopin/Nocturne/Nocturne [score] [mutopia].pdf" --2up --duplex
+piano print ~/Music/sheets/Chopin/Nocturne/"Nocturne [score] [mutopia].pdf" --2up --duplex
 piano add score.pdf --composer "Satie, Erik" --title "Gymnopedie 1"
 ```
 
