@@ -101,3 +101,9 @@ def test_resolved_arrangements_survive_rebuild(tmp_path):
         if h.source == "imslp" and not h.arrangement
     )
     assert original.category == "solo"
+
+
+def test_search_without_match_returns_nothing(tmp_path):
+    db = tmp_path / "index.db"
+    index.build(db, [("all", iter(WORKS))])
+    assert index.search(db, "zzxqv", None) == []

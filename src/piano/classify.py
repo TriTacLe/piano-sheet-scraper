@@ -12,7 +12,7 @@ def classify(instrumentation: str) -> str:
     if not re.search(KEYBOARD, t):
         return "other"
     rest = re.sub(KEYBOARD, " ", t)
-    words = re.sub(r"[^a-z ]|\b(and|with|or|solo|left hand)\b", " ", rest).split()
+    words = re.sub(r"[^\w ]|\b(and|with|or|solo|left hand)\b", " ", rest).split()
     return "with:" + " ".join(words) if words else "solo"
 
 

@@ -22,6 +22,7 @@ COLUMNS = (
     "data",
 )
 COLS = ", ".join(COLUMNS)
+SCORE_CUTOFF = 60
 SCHEMA = f"""
 CREATE TABLE works (id INTEGER PRIMARY KEY, {", ".join(c + " TEXT" for c in COLUMNS)}, resolved INTEGER DEFAULT 0);
 CREATE INDEX works_key ON works (source, source_id);
@@ -146,6 +147,7 @@ def search(path: Path, query: str, want: str | None, limit: int = 20) -> list[Wo
         scorer=fuzz.WRatio,
         processor=utils.default_process,
         limit=limit * 3,
+        score_cutoff=SCORE_CUTOFF,
     )
 
     def rank(hit):

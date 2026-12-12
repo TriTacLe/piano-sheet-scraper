@@ -18,6 +18,7 @@ from piano.classify import classify, matches
         ("Violin or Cello and Piano", "with:violin cello"),
         ("String Quartet: Two Violins, Viola, 'Cello", "other"),
         ("Guitar", "other"),
+        ("Flöte und Klavier", "with:flöte und"),
     ],
 )
 def test_classify(raw, expected):

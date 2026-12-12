@@ -11,7 +11,9 @@ def surname(composer: str) -> str:
 
 
 def _safe(s: str, limit: int = 80) -> str:
-    return re.sub(r'[/\\:*?"<>|\x00-\x1f]', "_", s).strip(" .")[:limit] or "Untitled"
+    s = re.sub(r'[/\\:*?"<>|\x00-\x1f]', "_", s).strip(" .")
+    # Cap in UTF-8 bytes since filenames are limited to 255 bytes, not chars.
+    return s.encode()[:limit].decode(errors="ignore") or "Untitled"
 
 
 def target(
