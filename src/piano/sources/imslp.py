@@ -31,6 +31,9 @@ def parse_worklist(data: dict) -> tuple[list[Work], bool]:
         )
         for key, e in data.items()
         if key != "metadata"
+        and isinstance(e, dict)
+        and isinstance(e.get("id"), str)
+        and isinstance(e.get("intvals"), dict)
     ]
     return works, bool(data.get("metadata", {}).get("moreresultsavailable"))
 

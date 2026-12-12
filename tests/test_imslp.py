@@ -89,3 +89,12 @@ def test_download_timeout_raises_with_url(tmp_path):
     work = Work(source="imslp", source_id="x", composer="c", title="t")
     with pytest.raises(DownloadTimeout, match="imslp.org/wiki/File:"):
         src.download(work, editions[0], None, lambda p, s: tmp_path / f"{p}{s}")
+
+
+def test_parse_worklist_skips_malformed_rows():
+    data = json.loads(fixture("imslp_worklist_0.json"))
+    data["bad1"] = {"intvals": {}}
+    data["bad2"] = {"id": "x"}
+    data["bad3"] = "junk"
+    works, _ = parse_worklist(data)
+    assert len(works) == 5

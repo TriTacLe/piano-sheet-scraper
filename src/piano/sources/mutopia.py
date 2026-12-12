@@ -3,8 +3,10 @@ import io
 import re
 import zipfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from ..classify import classify
+from ..net import MAX_BYTES
 from .base import Dest, Edition, FileRef, Work
 
 LIST_URL = (
@@ -12,6 +14,7 @@ LIST_URL = (
 )
 INFO_URL = "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id={}"
 DAY = 86400
+BLOCK = re.compile(r'class="table-bordered result-table">(.*?)</table>', re.DOTALL)
 
 
 def _text(cell: str) -> str:
@@ -19,17 +22,28 @@ def _text(cell: str) -> str:
 
 
 def _link(links: list[str], pattern: str) -> str:
-    return next((h for h in links if re.search(pattern, h)), "")
+    return next(
+        (
+            h
+            for h in links
+            if re.search(pattern, h)
+            and urlsplit(h).scheme == "https"
+            and urlsplit(h).hostname in ("mutopiaproject.org", "www.mutopiaproject.org")
+        ),
+        "",
+    )
 
 
 def parse_table(page: str) -> list[Work]:
     works = []
-    for block in re.findall(
-        r'class="table-bordered result-table">(.*?)</table>', page, re.DOTALL
-    ):
+    for block in BLOCK.findall(page):
         cells = [_text(c) for c in re.findall(r"<td>(.*?)</td>", block, re.DOTALL)]
         links = re.findall(r'href="([^"]+)"', block)
-        piece_id = re.search(r"piece-info\.cgi\?id=(\d+)", block).group(1)
+        piece = re.search(r"piece-info\.cgi\?id=(\d+)", block)
+        pdf = _link(links, r"-a4(\.pdf|-pdfs\.zip)$")
+        if not piece or len(cells) < 9 or not pdf:
+            continue
+        piece_id = piece.group(1)
         instrumentation = re.sub(r"^for\s+", "", cells[4])
         works.append(
             Work(
@@ -43,7 +57,7 @@ def parse_table(page: str) -> list[Work]:
                 edition=cells[8],
                 url=INFO_URL.format(piece_id),
                 data={
-                    "pdf": _link(links, r"-a4(\.pdf|-pdfs\.zip)$"),
+                    "pdf": pdf,
                     "midi": _link(links, r"(\.mid|-mids\.zip)$"),
                 },
             )
@@ -54,10 +68,12 @@ def parse_table(page: str) -> list[Work]:
 def _unzip(data: bytes, dest: Dest, suffix: str) -> list[Path]:
     out = []
     with zipfile.ZipFile(io.BytesIO(data)) as z:
-        for name in z.namelist():
-            if name.lower().endswith(suffix):
-                path = dest(Path(name).stem, suffix)
-                path.write_bytes(z.read(name))
+        for info in z.infolist():
+            if info.filename.lower().endswith(suffix):
+                if info.file_size > MAX_BYTES:
+                    raise ValueError(f"Zip member too large: {info.filename}")
+                path = dest(Path(info.filename).stem, suffix)
+                path.write_bytes(z.read(info))
                 out.append(path)
     return out
 
@@ -72,7 +88,7 @@ class Mutopia:
                 "utf-8", "replace"
             )
             yield from parse_table(page)
-            if "Next 10" not in page:
+            if "Next 10" not in page or not BLOCK.search(page):
                 return
             start += 10
 

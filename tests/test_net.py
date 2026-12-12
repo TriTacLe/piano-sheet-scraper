@@ -1,3 +1,8 @@
+import io
+
+import pytest
+
+from piano import net
 from piano.net import USER_AGENT, Http
 
 
@@ -39,3 +44,21 @@ def test_cache_hit_skips_network(tmp_path):
 def test_user_agent_has_no_personal_details():
     assert "@" not in USER_AGENT
     assert USER_AGENT.startswith("piano-sheet-scraper/")
+
+
+def test_cache_write_leaves_no_temp_files(tmp_path):
+    http, _ = make(tmp_path, [])
+    http.get("https://a/1", max_age=3600)
+    assert len(list(tmp_path.iterdir())) == 1
+
+
+def test_urlopen_rejects_oversized_body(monkeypatch):
+    class Resp(io.BytesIO):
+        pass
+
+    monkeypatch.setattr(net, "MAX_BYTES", 4)
+    monkeypatch.setattr(
+        net.urllib.request, "urlopen", lambda req, timeout: Resp(b"12345")
+    )
+    with pytest.raises(ValueError, match="too large"):
+        net._urlopen("https://a/1")

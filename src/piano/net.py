@@ -1,4 +1,6 @@
 import hashlib
+import os
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -6,12 +8,16 @@ from pathlib import Path
 USER_AGENT = (
     "piano-sheet-scraper/0.1 (+https://github.com/TriTacLe/piano-sheet-scraper)"
 )
+MAX_BYTES = 200 * 1024 * 1024
 
 
 def _urlopen(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read()
+        data = resp.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError(f"Response too large: {url}")
+    return data
 
 
 class Http:
@@ -46,5 +52,12 @@ class Http:
         self._last = self.clock()
         if max_age is not None:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
+            fd, tmp = tempfile.mkstemp(dir=self.cache_dir)
+            try:
+                with os.fdopen(fd, "wb") as f:
+                    f.write(data)
+                os.replace(tmp, path)
+            except BaseException:
+                os.unlink(tmp)
+                raise
         return data
